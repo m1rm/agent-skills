@@ -11,7 +11,18 @@ Give a demanding, evidence-based review of the requested changes. Look for ways 
 
 Establish the actual base/head or use the supplied diff. Read enough surrounding code to judge ownership, existing extension points, and project conventions.
 
+Read the PR description (or the drafted one) before reviewing. Take up each stated known limitation explicitly ("agree" or "not sufficient, because ...") instead of rediscovering it as a new finding.
+
 The `pull-request` workflow can explicitly request this skill as part of its independent review. Follow the current harness's review routing; this skill supplies additional criteria without replacing correctness or security review. In a read-only reviewer task, report findings without edits or test execution.
+
+## Evidence
+
+No claim without evidence. Back every statement about library defaults, framework behavior, or the database schema with a file:line reference or command output, and check it before reporting:
+
+- Library behavior: read the installed code in `vendor/` (or `node_modules/`), e.g. `vendor/symfony/validator/Constraints/Url.php` for which URL schemes are accepted by default. Do not rely on memory of upstream docs or other versions.
+- Database indexes and columns: check the actual schema, e.g. `SHOW INDEX FROM user` via the project's `just`/`docker compose` setup, or the migrations and entity mappings. Read-only queries and file reads are allowed in a read-only review; edits and test runs are not.
+
+If a fact cannot be verified with the available access, say so and mark the finding as unverified instead of asserting it.
 
 ## Review criteria
 
@@ -26,6 +37,12 @@ The `pull-request` workflow can explicitly request this skill as part of its ind
 
 Prioritize structural regressions and high-value simplifications over cosmetic cleanup. Be direct, but support each finding with a file/line reference, the concrete maintenance cost or failure mode, and a simpler alternative with its tradeoff.
 
-Separate problems introduced by the diff from pre-existing debt and optional improvements. A plausible refactor or personal style preference is not enough to block approval. Recommend broader restructuring only when its benefit justifies the scope.
+Compare net risk against the base branch. Classify each finding as one of:
 
-Return a small set of actionable findings ordered by severity. If none meet that bar, say so. State relevant validation limits without inventing test evidence.
+- **new**: introduced by the diff,
+- **pre-existing**: already present on the base branch,
+- **more likely / less likely**: present before, but the diff changes how likely or severe it is.
+
+Mark a finding `[blocking]` only for real regressions or new risks. Pre-existing debt and optional improvements are never blocking. A plausible refactor or personal style preference is not enough to block approval. Recommend broader restructuring only when its benefit justifies the scope.
+
+Return a small set of actionable findings ordered by severity. Each finding ends with one line stating how it was verified (`Verified: <file:line | command and relevant output | not verified: reason>`), so a wrong claim is visible at once. If no findings meet the bar, say so. State relevant validation limits without inventing test evidence.
