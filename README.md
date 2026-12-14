@@ -2,7 +2,7 @@
 
 Personal skills for Claude Code.
 
-Adapted from [marco-kretz/dotfiles](https://github.com/marco-kretz/dotfiles/tree/main/agents/.agents/skills) (commit `ff1aa9b`). Changes: dropped the Codex-only `agents/openai.yaml` files and added `disable-model-invocation: true` to `deslop`, and switched `maintain-php` from DDEV to `just` recipes.
+Adapted from [marco-kretz/dotfiles](https://github.com/marco-kretz/dotfiles/tree/main/agents/.agents/skills) (commit `ff1aa9b`; review skills synced to `68b923b`). Changes: dropped the Codex-only `agents/openai.yaml` files and added `disable-model-invocation: true` to `deslop`, and switched `maintain-php` from DDEV to `just` recipes. In the review skills (`pull-request`, `pull-request-review`, `pr-code-quality-review`, `mkr-code-quality-review`): DDEV replaced by `just`/`docker compose`; reviewer routing (which subagents run, synthesis, follow-up passes) lives in the skills instead of upstream's `CLAUDE.md` and agent files; the strict review keeps the name `mkr-code-quality-review` (upstream: `simplicity-review`); added rules for evidence, net risk against the base branch, a verification line per finding, and answering stated known limitations.
 
 ## Install
 

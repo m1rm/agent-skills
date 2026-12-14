@@ -13,7 +13,7 @@ Establish the actual base/head or use the supplied diff. Read enough surrounding
 
 Read the PR description (or the drafted one) before reviewing. Take up each stated known limitation explicitly ("agree" or "not sufficient, because ...") instead of rediscovering it as a new finding.
 
-The `pull-request` workflow can explicitly request this skill as part of its independent review. Follow the current harness's review routing; this skill supplies additional criteria without replacing correctness or security review. In a read-only reviewer task, report findings without edits or test execution.
+The `pull-request` and `pull-request-review` workflows run this skill in its own reviewer next to `pr-code-quality-review`; it supplies simplicity and structure criteria without replacing correctness or security review. In a read-only reviewer task, report findings without edits or test execution.
 
 ## Evidence
 
@@ -29,7 +29,7 @@ If a fact cannot be verified with the available access, say so and mark the find
 - Seek substantial simplifications that delete concepts, branches, state, or layers. Prefer an existing option, hook, or helper over a new mechanism.
 - Flag scattered special cases, repeated conditionals, and feature logic leaking into shared infrastructure. Explain the ownership or state-model problem behind them.
 - Question wrappers, generic frameworks, and pass-through helpers that add indirection without reducing complexity. Extraction is useful only when it improves cohesion or reuse.
-- Flag casts, unclear optionality, and silent fallbacks that conceal broken contracts. Preserve necessary validation at external boundaries.
+- Flag casts, unclear optionality, suppressed errors, and silent fallbacks (including ignored return values on security or durability calls) that conceal broken contracts. Preserve necessary validation at external boundaries.
 - Treat file growth as a signal to inspect cohesion. Crossing 1,000 lines alone is not a blocker; identify the concrete responsibility or navigation problem.
 - Flag partial updates that can leave inconsistent state. Suggest parallel execution only when operations are independent and it meaningfully improves the flow.
 
@@ -39,10 +39,10 @@ Prioritize structural regressions and high-value simplifications over cosmetic c
 
 Compare net risk against the base branch. Classify each finding as one of:
 
-- **new**: introduced by the diff,
+- **new**: introduced by the diff (including unchanged helpers whose contract breaks under new inputs or invariants introduced by the diff),
 - **pre-existing**: already present on the base branch,
 - **more likely / less likely**: present before, but the diff changes how likely or severe it is.
 
-Mark a finding `[blocking]` only for real regressions or new risks. Pre-existing debt and optional improvements are never blocking. A plausible refactor or personal style preference is not enough to block approval. Recommend broader restructuring only when its benefit justifies the scope.
+Rate each finding `Blocking`, `Important`, or `Minor`. `Blocking` is only for real regressions or new risks. Pre-existing debt and optional improvements are never blocking. A plausible refactor or personal style preference is not enough to block approval. Recommend broader restructuring only when its benefit justifies the scope.
 
 Return a small set of actionable findings ordered by severity. Each finding ends with one line stating how it was verified (`Verified: <file:line | command and relevant output | not verified: reason>`), so a wrong claim is visible at once. If no findings meet the bar, say so. State relevant validation limits without inventing test evidence.
